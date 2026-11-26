@@ -129,15 +129,14 @@ export default function CaseStudy({
         </motion.div>
       </div>
 
-      <div className="mx-auto mt-16 grid max-w-[1400px] grid-cols-1 gap-2 px-4 md:mt-28 md:grid-cols-2 md:gap-3 md:px-10">
+      {/* items-start keeps mismatched half-width images from stretching their row */}
+      <div className="mx-auto mt-16 grid max-w-[1400px] grid-cols-1 items-start gap-2 px-4 md:mt-28 md:grid-cols-2 md:gap-3 md:px-10">
         {p.media.map((m, i) => {
           const half = m.layout === "half";
-          const screen = m.layout === "screen";
-          const cls = half
-            ? "aspect-[4/5] w-full object-cover"
-            : screen
-            ? "h-[100svh] w-full object-cover"
-            : "h-auto w-full";
+
+          // Always natural ratio: width fills the box, height follows the file.
+          // Nothing is cropped, nothing is letterboxed.
+          const cls = "block h-auto w-full";
 
           return (
             <motion.figure
@@ -156,7 +155,7 @@ export default function CaseStudy({
                   transition={{ duration: 1.6, ease: EASE }}
                 >
                   {m.type === "video" ? (
-                    <Video item={m} className={`block ${cls}`} />
+                    <Video item={m} className={cls} />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -164,7 +163,7 @@ export default function CaseStudy({
                       alt={m.alt ?? m.caption ?? p.title}
                       loading={i < 2 ? "eager" : "lazy"}
                       draggable={false}
-                      className={`block ${cls}`}
+                      className={cls}
                     />
                   )}
                 </motion.div>
