@@ -4,7 +4,7 @@ category: Illustration, Graphic Design, Art Direction
 year: 2026
 cover: /work/EPEX/EPEXFRAGMANTS.gif
 link: https://example.com
-ready: false
+ready: true
 description: A short paragraph about the project.
 details:
   Client: Studio Name
