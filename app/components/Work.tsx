@@ -8,6 +8,13 @@ import type { Project } from "../lib/work";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const TITLE = "WORK";
 
+/**
+ * Card shape. Change these two to make cards shorter or taller.
+ * Mobile: 4/3  ·  Desktop: 16/9 (try aspect-[2/1] or aspect-[21/9] for shorter cards)
+ * Export your images to the SAME ratios so nothing is ever cropped.
+ */
+const CARD_RATIO = "aspect-[4/3] md:aspect-[16/9]";
+
 function Lock({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -72,21 +79,32 @@ export default function Work({ projects }: { projects: Project[] }) {
 
         <div className="mt-4 h-px w-full bg-gradient-to-r from-neutral-500 via-neutral-800 to-transparent" />
 
-        <div className="mt-16 space-y-20 md:mt-24 md:space-y-32">
+        <div className="mt-16 space-y-14 md:mt-24 md:space-y-24">
           {projects.map((p, i) => {
+            // Falls back to `cover` if you haven't exported device-specific versions yet
+            const mobileSrc = p.coverMobile ?? p.cover;
+            const desktopSrc = p.coverDesktop ?? p.cover;
+
             const card = (
               <>
-                <div className="relative h-[75svh] w-full overflow-hidden rounded-[4px] bg-neutral-900 md:h-[85svh]">
-                  {p.cover ? (
-                    <img
-                      src={p.cover}
-                      alt={p.title}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      draggable={false}
-                      className={`h-full w-full object-cover transition-all duration-1000 ease-out group-hover:scale-[1.03] ${
-                        p.ready ? "" : "brightness-50"
-                      }`}
-                    />
+                <div
+                  className={`relative w-full overflow-hidden rounded-[4px] bg-neutral-900 ${CARD_RATIO}`}
+                >
+                  {mobileSrc || desktopSrc ? (
+                    <picture>
+                      {desktopSrc && (
+                        <source media="(min-width: 768px)" srcSet={desktopSrc} />
+                      )}
+                      <img
+                        src={mobileSrc ?? desktopSrc}
+                        alt={p.title}
+                        loading={i === 0 ? "eager" : "lazy"}
+                        draggable={false}
+                        className={`h-full w-full object-cover transition-all duration-1000 ease-out group-hover:scale-[1.03] ${
+                          p.ready ? "" : "brightness-50"
+                        }`}
+                      />
+                    </picture>
                   ) : (
                     <div className="h-full w-full bg-gradient-to-br from-neutral-800 to-neutral-950" />
                   )}
@@ -119,7 +137,9 @@ export default function Work({ projects }: { projects: Project[] }) {
 
                 <div className="mt-5 flex items-start justify-between gap-6 md:mt-6">
                   <div>
-                    <h2 className="text-3xl font-medium tracking-tight text-neutral-100 md:text-5xl">{p.title}</h2>
+                    <h2 className="text-3xl font-medium tracking-tight text-neutral-100 md:text-5xl">
+                      {p.title}
+                    </h2>
                     <p className="mt-2 text-sm tracking-tight text-neutral-500 md:text-base">
                       {[p.category, p.year].filter(Boolean).join("  ·  ")}
                     </p>

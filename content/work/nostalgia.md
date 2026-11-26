@@ -4,7 +4,7 @@ category: Illustration, Graphic Design, Art Direction
 year: 2026
 cover: /work/nostalgia/nostalgiastuff.gif
 link: https://example.com
-ready: true
+ready: false
 description: A short paragraph about the project.
 details:
   Client: Studio Name

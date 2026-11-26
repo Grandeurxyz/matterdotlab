@@ -16,6 +16,9 @@ export type Detail = { label: string; value: string };
 export type Project = {
   slug: string;
   title: string;
+  cover?: string;
+  coverMobile?: string;   // 4:3, e.g. 1200 × 900
+  coverDesktop?: string;  // 16:9, e.g. 2400 × 1350
   category: string;
   year: string;
   cover?: string;

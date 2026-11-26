@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import MetalText from "./MetalText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const BRAND = "ByGrandeur";
+const BRAND = "BYGRANDEUR";
 const INTRO = "An independent creative studio making things at the intersection of art, design and code.";
 
 export default function Hero() {
@@ -22,6 +22,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 0.1 }}
+          className="w-full min-w-0 overflow-hidden"
         >
           <MetalText text={BRAND} />
         </motion.div>

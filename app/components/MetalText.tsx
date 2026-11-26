@@ -151,6 +151,7 @@ export default function MetalText({ text, className = "" }: Props) {
     let dead = false;
     let raf = 0;
     let lastW = 0;
+    let lastVH = 0;
     let timer = 0;
     const t0 = performance.now();
 
@@ -200,7 +201,7 @@ export default function MetalText({ text, className = "" }: Props) {
     };
 
     const build = () => {
-      const cssW = wrap.clientWidth;
+      const cssW = Math.min(wrap.clientWidth, document.documentElement.clientWidth);
       if (cssW < 10) return;
       const small = window.innerWidth < 768;
       let dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
@@ -214,18 +215,25 @@ export default function MetalText({ text, className = "" }: Props) {
       const bw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 1;
       const asc = m.actualBoundingBoxAscent;
       const desc = m.actualBoundingBoxDescent;
+      const bh = asc + desc || 1;
 
-      const scale = (cssW * 0.97) / bw;
+      const maxH = window.innerHeight * 0.55;
+      const scaleW = (cssW * 0.94) / bw;
+      const scaleH = maxH / bh;
+      const scale = Math.min(scaleW, scaleH);
+
       const fontDev = 200 * scale * dpr;
       const blur = fontDev * 0.06;
       const pad = Math.ceil(blur * 2);
       const Wd = Math.round(cssW * dpr);
-      const Hd = Math.ceil((asc + desc) * scale * dpr + pad * 2);
+      const Hd = Math.ceil(bh * scale * dpr + pad * 2);
       const x = (Wd - bw * scale * dpr) / 2 + L * scale * dpr;
       const y = pad + asc * scale * dpr;
 
       cv.width = Wd;
       cv.height = Hd;
+      cv.style.width = "100%";
+      cv.style.maxWidth = "100%";
       cv.style.height = `${Hd / dpr}px`;
       aspect = Wd / Hd;
 
@@ -300,20 +308,26 @@ export default function MetalText({ text, className = "" }: Props) {
     });
     io.observe(wrap);
 
-    const ro = new ResizeObserver(() => {
+    const schedule = () => {
       const w = wrap.clientWidth;
-      if (Math.abs(w - lastW) < 2) return;
+      const vh = window.innerHeight;
+      if (Math.abs(w - lastW) < 2 && Math.abs(vh - lastVH) < 60) return;
       lastW = w;
+      lastVH = vh;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (!dead) build();
       }, 120);
-    });
+    };
+
+    const ro = new ResizeObserver(schedule);
+    window.addEventListener("resize", schedule);
 
     const fam = getComputedStyle(document.body).fontFamily;
     const start = () => {
       if (dead) return;
       lastW = wrap.clientWidth;
+      lastVH = window.innerHeight;
       build();
       ro.observe(wrap);
     };
@@ -324,6 +338,7 @@ export default function MetalText({ text, className = "" }: Props) {
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", schedule);
       cv.removeEventListener("pointerdown", onDown);
       io.disconnect();
       ro.disconnect();
@@ -334,7 +349,7 @@ export default function MetalText({ text, className = "" }: Props) {
   if (fallback) {
     return (
       <h1
-        className={`w-full whitespace-nowrap bg-gradient-to-b from-white via-neutral-400 to-neutral-600 bg-clip-text text-center text-[16vw] font-extrabold leading-none tracking-tighter text-transparent ${className}`}
+        className={`w-full overflow-hidden whitespace-nowrap bg-gradient-to-b from-white via-neutral-400 to-neutral-600 bg-clip-text text-center text-[12vw] font-extrabold leading-none tracking-tighter text-transparent ${className}`}
       >
         {text}
       </h1>
@@ -342,12 +357,12 @@ export default function MetalText({ text, className = "" }: Props) {
   }
 
   return (
-    <div ref={wrapRef} className={`w-full ${className}`}>
+    <div ref={wrapRef} className={`w-full min-w-0 max-w-full overflow-hidden ${className}`}>
       <h1 className="sr-only">{text}</h1>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="block w-full cursor-pointer select-none"
+        className="block max-w-full cursor-pointer select-none"
         style={{ touchAction: "pan-y" }}
       />
     </div>
