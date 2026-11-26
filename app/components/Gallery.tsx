@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const TITLE = "Fragment";
+const TITLE = "";
 
 export default function Gallery({ images }: { images: string[] }) {
   const reduce = useReducedMotion();
