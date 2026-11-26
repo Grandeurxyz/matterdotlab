@@ -2,7 +2,7 @@
 title: Nostalgia
 category: Illustration, Graphic Design, Art Direction
 year: 2026
-cover: /work/nostalgia/nostalgiastuff.gif
+cover: /work/Nostalgia/nostalgiastuff.gif
 link: https://example.com
 ready: false
 description: A short paragraph about the project.
