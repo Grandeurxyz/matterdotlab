@@ -5,14 +5,14 @@ import * as THREE from "three";
 
 /* ---------- Tuning knobs ---------- */
 const SILVER = 0xd6d9de; // base tint, the texture map darkens the recesses
-const ROUGHNESS = 1; // multiplier on the roughness map (lower = shinier overall)
+const ROUGHNESS = 0.78; // multiplier on the roughness map (lower = shinier overall)
 const RIM = 0.55; // height of the rolled edge around each stroke
 const PUFF = 13; // how raised and rounded the letters feel
 const SOFTNESS = 0.006; // roundness radius as a fraction of width (bigger = pillowier)
 const HAMMER = 0.6; // 0 = smooth, 1 = strongly hammered
 const MAP_WIDTH = 1800; // resolution of the relief map
-const GUST_EVERY: [number, number] = [3.5, 7]; // seconds between wind gusts
-const GUST_STRENGTH = 0.4; // keep small, it should only breathe
+const GUST_EVERY: [number, number] = [2.5, 5]; // seconds between wind gusts
+const GUST_STRENGTH = 0.75; // keep small, it should only breathe
 const CLICK_STRENGTH = 0.6;
 const PAD = 0.05; // empty margin around the writing (fraction of width)
 /* ---------------------------------- */
@@ -80,7 +80,10 @@ function toCanvasTexture(data: Uint8ClampedArray, w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
-  c.getContext("2d")!.putImageData(new ImageData(data, w, h), 0, 0);
+  const ctx = c.getContext("2d")!;
+  const imageData = ctx.createImageData(w, h);
+  imageData.data.set(data);
+  ctx.putImageData(imageData, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4;
   return t;
@@ -171,10 +174,10 @@ function buildMaps(img: HTMLImageElement, W: number, H: number, iw: number, ih: 
       // Polished, bright ridges; duller, darker, slightly pitted recesses
       const pit = fine[i] > 0.84 ? 1 : 0;
       const rg = Math.min(1, ridge[i]);
-      let lum = 0.68 + 0.12 * rg + (coarse[i] - 0.5) * 0.16;
+      let lum = 0.7 + 0.14 * rg + (coarse[i] - 0.5) * 0.16;
       if (pit) lum *= 0.6;
       lum = Math.min(1, Math.max(0, lum));
-      let r = 0.4 - 0.06 * rg + (coarse[i] - 0.5) * 0.18 + pit * 0.15;
+      let r = 0.4 - 0.12 * rg + (coarse[i] - 0.5) * 0.18 + pit * 0.15;
       r = Math.min(1, Math.max(0.12, r));
       rough[i * 4] = rough[i * 4 + 1] = rough[i * 4 + 2] = r * 255;
       rough[i * 4 + 3] = 255;
@@ -322,7 +325,7 @@ export default function MetalText({
     /* ---------- Motion: a damped spring driven by gusts and clicks ---------- */
     const s = { rx: 0, ry: 0, vx: 0, vy: 0 };
     const flash = { p: 1, amp: 0 };
-    let nextGust = 1.8;
+    let nextGust = 1.2;
 
     const startFlash = (amp: number) => {
       flash.p = 0;
@@ -333,7 +336,7 @@ export default function MetalText({
       const dir = Math.random() < 0.5 ? -1 : 1;
       s.vy += dir * GUST_STRENGTH * (0.7 + Math.random() * 0.6);
       s.vx += (Math.random() - 0.5) * GUST_STRENGTH * 0.6;
-      startFlash(0.3);
+      startFlash(0.55);
     };
 
     const onPointerDown = (e: PointerEvent) => {
