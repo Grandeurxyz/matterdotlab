@@ -4,7 +4,7 @@ category: Branding, Illustration, Graphic Design, Art Direction
 year: 2026
 cover: /work/Kiosk/KioskCover.png
 link: https://example.com
-ready: false
+ready: true
 description: >
   Kiosk is a self-initiated branding project for a digital platform that helps small businesses set up online stores and connect with customers.
 
